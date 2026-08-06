@@ -1,16 +1,46 @@
 ---
-// Bookmarks component (scaffold).
-//
-// The markup below renders during the static build. The dynamic behavior —
-// adding a bookmark, generating a short slug, and persisting to the browser —
-// must run ONLY in the client-side <script>
+---
+<form id="add-bookmark">
+  <div class="field">
+    <label for="url">Link to save</label>
+    <input
+      id="url"
+      name="url"
+      type="text"
+      inputmode="url"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="https://example.com"
+      required
+    />
+  </div>
+  <button type="submit">Add bookmark</button>
+</form>
+
+<p class="hint">
+  Paste a URL and select <strong>Add bookmark</strong> to generate its short <code>mona-</code> slug.
+</p>
+
+<p id="empty-state" class="empty">No bookmarks yet - add your first link above.</p>
+
+<div id="list-header">
+  <h2 class="list-title">Saved bookmarks</h2>
+  <button id="clear-all" type="button" class="clear">Clear all</button>
+</div>
+
+<ul id="bookmark-list" aria-label="Saved bookmarks" aria-live="polite">
+  <!-- Bookmarks render here in the browser. -->
+</ul>
+
+<script>
   import {
     createBookmarkSlug,
+    formatBookmark,
     normalizeBookmarkUrl,
     parseBookmarks,
   } from './bookmark-utils';
 
-  const STORAGE_KEY = 'bookmarks';
+  const STORAGE_KEY = 'mona-bookmarks';
 
   const form = document.getElementById('add-bookmark');
   const urlInput = document.getElementById('url');
@@ -46,12 +76,17 @@
     const item = document.createElement('li');
     item.className = 'bookmark';
 
+    const text = document.createElement('span');
+    text.className = 'bookmark-text';
+    text.textContent = formatBookmark(bookmark);
+
     const link = document.createElement('a');
     link.className = 'url';
     link.href = bookmark.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = bookmark.url;
+    link.setAttribute('aria-label', formatBookmark(bookmark));
 
     const slug = document.createElement('span');
     slug.className = 'slug';
@@ -65,7 +100,7 @@
       await navigator.clipboard.writeText(bookmark.slug);
     });
 
-    item.append(link, slug, copy);
+    item.append(text, link, slug, copy);
     return item;
   }
 
